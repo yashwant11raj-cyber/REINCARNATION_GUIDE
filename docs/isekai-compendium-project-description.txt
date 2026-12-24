@@ -1,0 +1,76 @@
+PROJECT TITLE: Reincarnation & Isekai Survival Compendium (Working Title: "Isekai Grimoire")
+PROJECT TYPE: Free-to-Use Multi-Format Web Application (Manga, Manhwa, Web Novel)
+TECH STACK: Next.js (App Router), Tailwind CSS, Supabase (PostgreSQL + Auth), Google Gemini Free API, GitHub, Vercel.
+
+====================================================================
+1. CORE VISION & VALUE PROPOSITION
+====================================================================
+A spoiler-safe, structured "Player's Handbook" and survival guide for reincarnation, regression, and system-based Manga, Manhwa, and Web Novels. Instead of chronological plot summaries, the platform extracts every hidden skill unlock, alchemy recipe, monster cooking method, magic exploit, artifact rule, and world disaster timeline scattered across chapters and organizes them into actionable guide notes under each series.
+
+====================================================================
+2. COPYRIGHT & LEGAL SAFETY ARCHITECTURE
+====================================================================
+- Nominative Fair Use: Series titles, character names, and original analytical summaries are used strictly for commentary and indexing.
+- Zero Hosted Copyrighted Art: No official manga/manhwa covers, scans, or panels are uploaded to Supabase Storage or hotlinked.
+- Dynamic CSS "Adventurer's Grimoire" Covers: Each series card is rendered dynamically via code using its Title, Format Badge (Manga/Manhwa/Novel), World Danger Rank (S-Rank to F-Rank), and a custom SVG genre emblem (e.g., cauldron, sword, compass) over a textured gradient.
+- Official Links Only: Each series page links only to official legal platforms (e.g., WEBTOON, MANGA Plus, Tapas, Yen Press). No scanlation or piracy links are permitted.
+- Standard Disclaimer Footer: Displayed site-wide clarifying unofficial fan-made commentary status.
+
+====================================================================
+3. CORE FEATURES & USER EXPERIENCE
+====================================================================
+A. Multi-Format Spoiler Shield (Per-Series + Format Tracking)
+- Because Manga, Manhwa, and Web Novels for the same title have different chapter counts, progress is tracked per Series + Format (e.g., "Series X - Manhwa - Ch. 145") in browser localStorage.
+- Novel Spoiler Toggle: Web Novel notes are hidden by default unless the user explicitly selects Web Novel as their active format for that series.
+- Retcon / Upgrade Protection: Guide notes support two chapter numbers: `min_chapter` (when the trick first appears) and `update_chapter` (if a later chapter reveals the trick was flawed, upgraded, or a lie). The "Updated Intel" callout stays hidden until the user passes `update_chapter`.
+- Global Tag Spoiler Guard: When browsing multi-series tags (e.g., all "Alchemy" notes across all series), cards belonging to series not yet in the user's Reading List are blurred with a prompt: "Reading [Series Name]? Set your chapter to unlock."
+
+B. Series Hub & "Year 1–2 Survival Checklist"
+- Each series page features a pinned, spoiler-filtered "Year 1–2 Survival Roadmap" divided into three phases:
+  1. Month 1 (Immediate Survival): Basic food, shelter, appraisal/language skills, and avoiding instant death flags.
+  2. Months 2–12 (Foundation & Power): Hidden stat unlocks, reliable income, key allies, and essential crafting tools.
+  3. Year 2 (Major Events & Disasters): Preparing for fixed world disasters, wars, or academy arcs before they trigger.
+- End-of-Checklist / Card CTA: A button ("Test your survival odds in this world ->") that opens the AI Scenario Simulator pre-loaded with that series' verified notes.
+
+C. Two-Layer "Guide Note" Cards
+- Layer 1 (Quick Reference Feed View):
+  * Entry Title (e.g., "Neutralizing Wyvern Venom for High-Grade Mana Potions")
+  * Category Tag (Secret Exploits, Alchemy & Cooking, Magic Mechanics, Economy & Survival, Faction Intel, Artifacts & Relics, Lore Timelines)
+  * Risk / Difficulty Badge (Safe, High Mana Cost, Fatal if Failed)
+  * Format & Spoiler Chapter Badge (e.g., "Manhwa Ch. 42")
+  * Community Usefulness Votes: "Life-Saver" vs. "Risky Gamble"
+- Layer 2 (Expanded Detail View):
+  * Prerequisites & Ingredients (bulleted list)
+  * Step-by-Step Method & Mechanics
+  * Cross-Chapter Citations (every chapter where the method was discovered or tested)
+  * Hidden "Updated Intel" Callout (unlocked only past `update_chapter`)
+
+D. Multi-Series Cross-Tagging
+- Global filter view allowing users to search mechanics across all series simultaneously (e.g., viewing every "Monster Cooking", "Necromancy", or "Guild Loophole" entry across 20+ titles, strictly filtered by their Spoiler Shield).
+
+E. AI "Isekai Survival Simulator" (Rate-Limited)
+- Powered by Google Gemini Free API.
+- Logged-in users select a series and enter a survival scenario (e.g., "I woke up as a level 1 villager in the Demon Forest with no magic").
+- The AI generates a survival plan strictly constrained to verified guide notes in the database up to the user's current chapter.
+- Cost & Abuse Protection: Restricted to logged-in users with a hard database cap of 2 checks per user per day.
+
+F. Community & Series Request Hub (/community)
+- Users do not publish guide notes directly. Instead, the Community Hub features:
+  1. Series Request & Bug Board: Logged-in users submit new Manga/Manhwa/Novel titles they want added next or report bugs, and upvote existing requests (`Planned`, `In Progress`, `Done`).
+  2. External Community Link: Invite link to an official Discord server for live discussions.
+
+====================================================================
+4. AI-ASSISTED ADMIN CONTENT PIPELINE (/admin)
+====================================================================
+- Private dashboard accessible only to the `admin` role.
+- AI Guide Drafter: Admin selects a Series, Format, and `Max Chapter` cap, and pastes raw arc notes or wiki text.
+- Gemini structures the raw input into clean JSON (Title, Category, Prerequisites, Steps, Chapter Citations) while strictly forbidding spoilers past `Max Chapter`.
+- Human-in-the-Loop Verification: All AI outputs save with `status = 'draft'`. The Admin reviews, verifies chapter numbers, edits text, and clicks "Approve & Publish" to push the card live.
+
+====================================================================
+5. VISUAL THEME & AUTHENTICATION
+====================================================================
+- Visual Theme (Dual Mode):
+  * Default Dark Mode ("Ancient Grimoire"): Deep Navy/Charcoal (#0B1120), Arcane Gold accents (#F59E0B), crisp parchment-white text.
+  * Light Mode Toggle ("Adventurer's Parchment"): Warm aged-paper background (#F5EFE6), ink-black typography, crimson stamp badges.
+- Authentication: One-click Google and Discord OAuth via Supabase Auth. Browsing and Spoiler Shield settings require no login; voting, requesting series, and using the 2/day AI Simulator require login.

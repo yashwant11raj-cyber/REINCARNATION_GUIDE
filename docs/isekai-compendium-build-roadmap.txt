@@ -1,0 +1,88 @@
+PROJECT ROADMAP: Reincarnation & Isekai Survival Compendium
+WORKFLOW RULE: Build one phase per Claude chat session. Test locally after every phase and paste any terminal or browser errors back to Claude before moving to the next phase.
+
+====================================================================
+PHASE 0: FREE ACCOUNT & ENVIRONMENT SETUP
+====================================================================
+[ ] Task 0.1: Create a free GitHub account and an empty repository (`isekai-compendium`).
+[ ] Task 0.2: Create a free Supabase project. Save `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+[ ] Task 0.3: Enable Google and Discord OAuth providers inside Supabase Authentication settings.
+[ ] Task 0.4: Obtain a free Gemini API key from Google AI Studio (`GEMINI_API_KEY`).
+[ ] Task 0.5: Create a free Vercel account linked to your GitHub account.
+[ ] Task 0.6: Install Node.js (LTS) and Git on your local machine.
+
+====================================================================
+PHASE 1: DATABASE SCHEMA & ROW LEVEL SECURITY (SUPABASE)
+====================================================================
+[ ] Task 1.1: Have Claude generate a complete PostgreSQL script for Supabase containing:
+    - `series` (id, title, slug, format_list, danger_rank, emblem_type, official_links jsonb, year_one_two_checklist jsonb, created_at)
+    - `guide_notes` (id, series_id, source_format, title, category, risk_level, prerequisites jsonb, steps jsonb, citations text, min_chapter numeric, update_chapter numeric, updated_intel text, status ['draft', 'published'], created_at)
+    - `note_votes` (id, note_id, user_id, vote_type ['lifesaver', 'gamble'], unique constraint)
+    - `series_requests` (id, user_id, title, format, notes, status ['Planned', 'In Progress', 'Done'], upvotes, created_at)
+    - `ai_usage_logs` (id, user_id, used_date, count)
+    - `profiles` (id, username, role ['user', 'admin'], avatar_url)
+[ ] Task 1.2: Run the SQL script in the Supabase SQL Editor and verify zero syntax errors.
+[ ] Task 1.3: Manually set your own user row in `profiles` to `role = 'admin'` after your first login.
+
+====================================================================
+PHASE 2: PROJECT SCAFFOLD & DUAL THEME SYSTEM
+====================================================================
+[ ] Task 2.1: Initialize Next.js (App Router) with Tailwind CSS and Supabase client libraries (`@supabase/ssr`).
+[ ] Task 2.2: Configure `.env.local` with Supabase and Gemini keys (ensure `.env.local` is in `.gitignore`).
+[ ] Task 2.3: Build the global layout, responsive navigation bar, legal disclaimer footer, and Dark ("Ancient Grimoire") / Light ("Adventurer's Parchment") theme toggle.
+[ ] Task 2.4: Build the dynamic CSS "Adventurer's Grimoire" Series Card component (custom SVG emblems + danger rank badges, zero external cover images).
+
+====================================================================
+PHASE 3: MULTI-FORMAT SPOILER SHIELD ENGINE
+====================================================================
+[ ] Task 3.1: Build a React Context + `localStorage` hook storing `{ [seriesSlug]: { format: 'Manhwa', chapter: 0 } }`.
+[ ] Task 3.2: Build the sticky Spoiler Control Bar on Series pages allowing users to pick Format (`Manga`, `Manhwa`, `Web Novel`) and enter their current Chapter.
+[ ] Task 3.3: Implement filtering logic so notes with `min_chapter > userChapter` or mismatched `source_format` are hidden, and `updated_intel` stays hidden until `userChapter >= update_chapter`.
+[ ] Task 3.4: Build the Global Multi-Series Tag Explorer with automatic blurring for series not yet in the user's Reading List.
+
+====================================================================
+PHASE 4: SERIES HUB, YEAR 1–2 CHECKLIST & TWO-LAYER CARDS
+====================================================================
+[ ] Task 4.1: Build the Series Detail Page (`/series/[slug]`) displaying Official Read Links and the pinned, spoiler-filtered "Year 1–2 Survival Checklist" (Month 1, Months 2–12, Year 2).
+[ ] Task 4.2: Build Layer 1 (Feed Card) and Layer 2 (Modal or Detail View) for `guide_notes`.
+[ ] Task 4.3: Connect Google/Discord one-click login and wire up the `Life-Saver` / `Risky Gamble` voting buttons.
+
+====================================================================
+PHASE 5: AI-ASSISTED ADMIN DRAFTER (/admin)
+====================================================================
+[ ] Task 5.1: Build a protected `/admin` route that redirects non-admin users to the home page.
+[ ] Task 5.2: Create the "AI Guide Generator" form (Select Series, Format, Max Chapter cap, Raw Notes textarea).
+[ ] Task 5.3: Build a Next.js server API route (`/api/admin/generate-draft`) calling Gemini Free API with strict JSON output and `Max Chapter` spoiler constraints, saving results as `status = 'draft'`.
+[ ] Task 5.4: Build the Draft Review Queue where Admin can edit fields, verify chapter numbers, and click "Publish".
+
+====================================================================
+PHASE 6: AI SURVIVAL SIMULATOR & COMMUNITY HUB
+====================================================================
+[ ] Task 6.1: Build the `/api/simulator` server route that verifies user auth, checks `ai_usage_logs` (blocking requests if `count >= 2` for today), fetches published notes for the chosen series up to the user's chapter, and queries Gemini.
+[ ] Task 6.2: Wire up the "Test your survival odds" button at the end of checklists and guide cards.
+[ ] Task 6.3: Build the `/community` page with the Series Request & Bug Board (create + upvote) and Discord community link.
+
+====================================================================
+PHASE 7: ERROR CHECKING & EDGE-CASE TESTING PHASE
+====================================================================
+[ ] Task 7.1: Run `npm run build` locally to catch all TypeScript, ESLint, and Next.js build errors before deploying.
+[ ] Task 7.2: Spoiler Leak Audit — Test switching between Manga, Manhwa, and Web Novel formats on the same series to confirm higher-chapter notes and `update_chapter` retcons never leak.
+[ ] Task 7.3: AI Simulator Limit Test — Run 3 consecutive simulator queries on a test account to verify the 3rd request is cleanly blocked with a "Daily limit reached (2/2)" message.
+[ ] Task 7.4: Mobile Responsiveness Check — Test all cards, spoiler sliders, and modals on mobile viewport sizes (375px width).
+
+====================================================================
+PHASE 8: SECURITY & PRIVACY AUDIT PHASE
+====================================================================
+[ ] Task 8.1: API Key Exposure Check — Search the entire frontend codebase to confirm `GEMINI_API_KEY` is never prefixed with `NEXT_PUBLIC_` and only runs inside server `/api/` routes.
+[ ] Task 8.2: Supabase RLS Penetration Test — Attempt to insert/publish a `guide_note` or change a `series_request` status while logged out or logged in as a regular `user` to confirm Supabase blocks unauthorized writes.
+[ ] Task 8.3: Input Sanitization & Prompt Injection Guard — Ensure user inputs in the AI Survival Simulator are wrapped clearly as user data so users cannot override system instructions.
+[ ] Task 8.4: Copyright & Link Audit — Confirm zero copyrighted images exist in `/public` or Supabase Storage, and all external links point strictly to official publishers.
+
+====================================================================
+PHASE 9: DEPLOYMENT & POST-LAUNCH UPGRADE PHASE
+====================================================================
+[ ] Task 9.1: Push final tested code to GitHub, import repo into Vercel, add environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `GEMINI_API_KEY`), and deploy live.
+[ ] Task 9.2: Update Supabase Auth Redirect URLs to include your live `*.vercel.app` domain.
+[ ] Task 9.3: Seed 3–5 popular series (10–15 guide notes each) using your Admin AI Drafter before sharing the link.
+[ ] Task 9.4 (Future Upgrade v1.1): Add a "Compare Builds / Loadouts" feature letting users bookmark favorite tricks across series into a personal "Reincarnation Starter Pack".
+[ ] Task 9.5 (Future Upgrade v1.2): Add SEO dynamic OpenGraph metadata for every series and guide card so entries rank cleanly on Google search.
