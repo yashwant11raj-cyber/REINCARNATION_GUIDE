@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SeriesCard from "@/components/SeriesCard";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -39,9 +40,15 @@ export default async function HomePage() {
           : `Database connected: ${series.length} series.${series.length ? "" : " Showing sample covers."}`}
       </p>
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        {shown.map((item) => (
-          <SeriesCard key={item.id} series={item} />
-        ))}
+        {shown.map((item) =>
+          series.length ? (
+            <Link key={item.id} href={`/series/${item.slug}`} className="block rounded-r-xl">
+              <SeriesCard series={item} />
+            </Link>
+          ) : (
+            <SeriesCard key={item.id} series={item} />
+          ),
+        )}
       </div>
     </>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ProgressProvider from "@/components/ProgressProvider";
 import SiteFooter from "@/components/SiteFooter";
 import SiteNav from "@/components/SiteNav";
 import "./globals.css";
@@ -19,9 +20,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col antialiased">
-        <SiteNav />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-        <SiteFooter />
+        <ProgressProvider>
+          <SiteNav />
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+          <SiteFooter />
+        </ProgressProvider>
       </body>
     </html>
   );

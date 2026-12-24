@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import SeriesNotes from "@/components/SeriesNotes";
+import SpoilerBar from "@/components/SpoilerBar";
+import { createClient } from "@/lib/supabase/server";
+import type { SeriesSummary } from "@/lib/types";
+
+type Props = { params: Promise<{ slug: string }> };
+
+async function loadSeries(slug: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("series")
+    .select("id, title, slug, format_list, danger_rank, emblem_type")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data as SeriesSummary | null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const series = await loadSeries((await params).slug);
+  return { title: series?.title ?? "Series not found" };
+}
+
+export default async function SeriesPage({ params }: Props) {
+  const series = await loadSeries((await params).slug);
+  if (!series) notFound();
+
+  return (
+    <>
+      <h1 className="font-display text-3xl font-bold break-words">{series.title}</h1>
+      <p className="mt-2 text-muted">
+        {series.danger_rank}-Rank world · {series.format_list.join(", ")}
+      </p>
+      <SpoilerBar slug={series.slug} formats={series.format_list} />
+      <SeriesNotes slug={series.slug} />
+    </>
+  );
+}
