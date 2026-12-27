@@ -17,3 +17,4 @@ Keys go in `.env.local` (see `.env.example`).
 - [x] Phase 2: project scaffold and dual theme
 - [x] Phase 3: multi-format Spoiler Shield
 - [ ] Phase 4: series hub, checklist, two-layer cards, login and voting
+- [ ] Phase 5: AI-assisted admin drafter

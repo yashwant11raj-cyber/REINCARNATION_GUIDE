@@ -14,10 +14,21 @@ Browser downloads drop leading dots, so send multi-file phases as a zip (extract
 - Phases 0 to 3: COMPLETE and pushed (Phase 3 commit 3e53ffd). Admin role set.
   Phase 3: unit tests, lint, build and 19-check leak audit passed on the owner's machine.
 - Owner removed the test data (05). Re-run supabase/04_seed_test_data.sql before Phase 4 testing or the leak audit.
-- Phase 4: phase-4.zip and docs/phase-4-guide.md delivered. Owner has not yet reported running it.
-  Tested here: 8 unit tests, lint, build, 26-check leak audit, browser login/voting with a stand-in
-  auth server (real Google/Discord not tested).
-- Next after Phase 4 passes: Phase 5 (admin drafter).
+- Phase 4: COMPLETE and pushed (commit 29ea513). Owner's tests, lint, build and 26-check leak audit
+  passed, and the owner reports trying the whole step 6 click-through.
+- Test data (04 + 06) is currently loaded in the owner's database.
+- Phase 5: phase-5.zip and docs/phase-5-guide.md delivered. Owner has not yet reported running it.
+  Tested here: 13 unit tests, lint, build, admin lock check, browser draft/edit/publish flow with
+  stand-in Gemini and login (real Gemini call not tested; scripts/check-gemini.mjs tests it).
+- Next after Phase 5 passes: Phase 6 (simulator, /community).
+
+## Phase 5 facts
+- lib/gemini.ts generateJson(system, user, schema): generateContent, responseFormat.text mimeType
+  "APPLICATION_JSON"; model env GEMINI_MODEL, default gemini-3.8-flash. Reuse in Phase 6.
+- lib/draft.ts (spoiler caps), lib/admin.ts getAdmin(), app/admin, app/api/admin/generate-draft, components/admin/*.
+- Free-tier daily request limit may be low (third-party reports: about 20/day for 3.8 Flash, unverified).
+  Phase 6 simulator shares it across all users: handle 429 clearly, consider gemini-3.5-flash-lite.
+- No UI for adding series (supabase/07 template) or editing checklists.
 
 ## Decisions that differ from the roadmap
 - Env var is NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...), not ANON_KEY.

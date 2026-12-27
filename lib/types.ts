@@ -55,3 +55,24 @@ export const PHASES = [
 ] as const;
 export type PhaseKey = (typeof PHASES)[number]["key"];
 export type Checklist = Record<PhaseKey, { text: string; chapter: number }[]>;
+
+export const RISK_LEVELS = ["Safe", "High Mana Cost", "Fatal if Failed"] as const;
+export type RiskLevel = (typeof RISK_LEVELS)[number];
+
+// Every editable column of guide_notes, as the admin sees it
+export type AdminNote = {
+  id: string;
+  series_id: string;
+  source_format: Format;
+  title: string;
+  category: Category;
+  risk_level: RiskLevel;
+  prerequisites: string[];
+  steps: string[];
+  citations: string | null;
+  min_chapter: number;
+  update_chapter: number | null;
+  updated_intel: string | null;
+  status: "draft" | "published";
+};
+export type NewNote = Omit<AdminNote, "id" | "series_id" | "source_format" | "status">;
