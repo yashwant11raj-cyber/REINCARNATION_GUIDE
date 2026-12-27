@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       let query = supabase
         .from("guide_notes")
         .select(
-          "id, source_format, title, category, risk_level, steps, min_chapter, update_chapter, updated_intel, series!inner(slug, title)",
+          "id, source_format, title, category, risk_level, prerequisites, steps, citations, min_chapter, update_chapter, updated_intel, series!inner(slug, title)",
         )
         // Admins can read drafts, so always ask for published notes only
         .eq("status", "published")

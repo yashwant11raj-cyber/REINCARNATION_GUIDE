@@ -1,11 +1,11 @@
 // Spoiler leak audit against your real database.
-// Needs supabase/04_seed_test_data.sql, and "npm run dev" running in another window.
+// Needs supabase/04_seed_test_data.sql and 06_phase4_test_data.sql, and "npm run dev" running in another window.
 const base = process.argv[2] ?? "http://localhost:3000";
 const forest = "test-demon-forest";
 const alchemist = "test-slow-alchemist";
 
-async function ask(body) {
-  const res = await fetch(`${base}/api/notes`, {
+async function ask(body, route = "notes") {
+  const res = await fetch(`${base}/api/${route}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -30,7 +30,26 @@ async function series(format, chapter, expected, intel) {
   check(`${name} updated intel ${intel ? "shown" : "hidden"}`, leaked === intel, leaked);
 }
 
+async function checklist(format, chapter, expected) {
+  const data = await ask({ slug: forest, reading: { [forest]: { format, chapter } } }, "checklist");
+  const got = (JSON.stringify(data).match(/LIST-\w+/g) ?? []).sort().join(",");
+  check(`Checklist ${format} ch.${chapter} shows [${expected}]`, got === expected, got);
+}
+
+async function citations(chapter, shown) {
+  const data = await ask({ slug: forest, reading: { [forest]: { format: "Manhwa", chapter } } });
+  const got = JSON.stringify(data).includes("CITE-90");
+  check(`Manhwa ch.${chapter} later citation ${shown ? "shown" : "hidden"}`, got === shown, got);
+}
+
 try {
+  await checklist("Manhwa", 0, "");
+  await checklist("Manhwa", 14, "LIST-1");
+  await checklist("Manhwa", 40, "LIST-1,LIST-15,LIST-40");
+  await checklist("Manhwa", 120, "LIST-1,LIST-120,LIST-15,LIST-40");
+  await checklist("Web Novel", 500, "LIST-WN2");
+  await citations(89, false);
+  await citations(90, true);
   await series("Manhwa", 0, "", false);
   await series("Manhwa", 19, "MH-1", false);
   await series("Manhwa", 49, "MH-1,MH-20", false);

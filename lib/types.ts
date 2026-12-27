@@ -28,7 +28,9 @@ export type NoteRow = {
   title: string;
   category: Category;
   risk_level: string;
+  prerequisites: string[];
   steps: string[];
+  citations: string | null;
   min_chapter: number;
   update_chapter: number | null;
   updated_intel: string | null;
@@ -36,9 +38,20 @@ export type NoteRow = {
 };
 
 // What the browser receives: the retcon text only once it is unlocked
-export type VisibleNote = Omit<NoteRow, "update_chapter" | "updated_intel"> & {
+export type VisibleNote = Omit<NoteRow, "update_chapter" | "updated_intel" | "citations"> & {
+  citations: string[];
   intel: { chapter: number; text: string } | null;
 };
 
 export type LockedSeries = { slug: string; title: string };
 export type NotesResponse = { notes: VisibleNote[]; locked: LockedSeries[] };
+
+export type OfficialLink = { label: string; url: string };
+
+export const PHASES = [
+  { key: "month_1", title: "Month 1: Immediate survival" },
+  { key: "months_2_12", title: "Months 2–12: Foundation and power" },
+  { key: "year_2", title: "Year 2: Major events and disasters" },
+] as const;
+export type PhaseKey = (typeof PHASES)[number]["key"];
+export type Checklist = Record<PhaseKey, { text: string; chapter: number }[]>;

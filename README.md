@@ -15,4 +15,5 @@ Keys go in `.env.local` (see `.env.example`).
 - [x] Phase 0: accounts and environment
 - [x] Phase 1: database schema and Row Level Security
 - [x] Phase 2: project scaffold and dual theme
-- [ ] Phase 3: multi-format Spoiler Shield
+- [x] Phase 3: multi-format Spoiler Shield
+- [ ] Phase 4: series hub, checklist, two-layer cards, login and voting

@@ -10,10 +10,14 @@
 Windows PowerShell, folder D:\REINCARNATION_GUIDE, Node 24.22.1, repo github.com/yashwant11raj-cyber/REINCARNATION_GUIDE (branch main).
 Browser downloads drop leading dots, so send multi-file phases as a zip (extract with tar -xf, safe for [slug] folders).
 
-## Status (2026-12-24)
-- Phases 0, 1, 2: COMPLETE and pushed. Admin role set.
-- Phase 3: phase-3.zip and docs/phase-3-guide.md delivered. Owner has not yet reported running it.
-  Tested here: unit tests, lint, build, 19-check leak audit on Postgres + PostgREST, browser click-through.
+## Status (2026-12-27)
+- Phases 0 to 3: COMPLETE and pushed (Phase 3 commit 3e53ffd). Admin role set.
+  Phase 3: unit tests, lint, build and 19-check leak audit passed on the owner's machine.
+- Owner removed the test data (05). Re-run supabase/04_seed_test_data.sql before Phase 4 testing or the leak audit.
+- Phase 4: phase-4.zip and docs/phase-4-guide.md delivered. Owner has not yet reported running it.
+  Tested here: 8 unit tests, lint, build, 26-check leak audit, browser login/voting with a stand-in
+  auth server (real Google/Discord not tested).
+- Next after Phase 4 passes: Phase 5 (admin drafter).
 
 ## Decisions that differ from the roadmap
 - Env var is NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (sb_publishable_...), not ANON_KEY.
@@ -26,9 +30,11 @@ Browser downloads drop leading dots, so send multi-file phases as a zip (extract
 
 ## Code layout
 Next 16 (proxy.ts), Tailwind 4, TypeScript 5, ESLint 9, no src/ folder.
-lib/{shield,progress,types}.ts, lib/supabase/*; hooks/useShieldedNotes.ts; app/api/notes/route.ts.
-components: ProgressProvider (useProgress), SpoilerBar, SeriesNotes, NoteItem (temporary), Explorer, SeriesCard, Emblem, SiteNav, SiteFooter, ThemeToggle.
-app/series/[slug]/page.tsx is basic; Phase 4 adds official links, checklist, two-layer cards (prerequisites, citations; reuse shieldNote rules), login, votes.
+lib/{shield,progress,types,redirect}.ts, lib/supabase/*; hooks/{useShieldedData,useShieldedNotes,useUser,useVotes}.ts.
+Routes: app/api/{notes,checklist}, app/auth/callback, app/login, app/series/[slug].
+components: ProgressProvider, SpoilerBar, SeriesChecklist, SeriesNotes, NoteList, NoteDialog, NoteBadges, VoteButtons, OfficialLinks, AuthButton, LoginButtons, Explorer, SeriesCard, Emblem, SiteNav, SiteFooter, ThemeToggle.
+Content formats: official_links [{label,url https}]; citations "Ch. 20: text; Ch. 35: text" (entry shown only when all its numbers <= reader chapter; numberless hidden). Phase 5 drafter must produce this.
+"Test your survival odds" button is Phase 6. package.json has "type": "module".
 /community is a placeholder (Phase 6).
-Test data: supabase/04_seed_test_data.sql (test-demon-forest, test-slow-alchemist); remove with 05 before launch.
+Test data: supabase/04_seed_test_data.sql then 06_phase4_test_data.sql; remove with 05 before launch.
 Checks: npm test, node scripts/leak-audit.mjs (with dev server running).

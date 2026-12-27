@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import AuthButton from "./AuthButton";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
@@ -39,7 +40,10 @@ export default function SiteNav() {
             );
           })}
         </div>
-        <ThemeToggle />
+        <div className="flex gap-2">
+          <AuthButton />
+          <ThemeToggle />
+        </div>
       </nav>
     </header>
   );

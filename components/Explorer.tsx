@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useShieldedNotes } from "@/hooks/useShieldedNotes";
 import { toReading } from "@/lib/progress";
 import { CATEGORIES, type Category } from "@/lib/types";
-import NoteItem from "./NoteItem";
+import NoteList from "./NoteList";
 import { useProgress } from "./ProgressProvider";
 
 export default function Explorer() {
@@ -40,7 +40,7 @@ export default function Explorer() {
       )}
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
-        {data?.notes.map((note) => <NoteItem key={note.id} note={note} showSeries />)}
+        {data && <NoteList notes={data.notes} showSeries />}
         {data?.locked.map((series) => (
           <article key={series.slug} className="rounded-lg border border-line bg-surface p-4">
             {/* Placeholder bars only: the real text is never sent to the browser */}

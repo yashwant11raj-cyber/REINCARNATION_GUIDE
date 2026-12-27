@@ -2,7 +2,7 @@
 
 import { useShieldedNotes } from "@/hooks/useShieldedNotes";
 import { toReading } from "@/lib/progress";
-import NoteItem from "./NoteItem";
+import NoteList from "./NoteList";
 import { useProgress } from "./ProgressProvider";
 
 export default function SeriesNotes({ slug }: { slug: string }) {
@@ -20,7 +20,7 @@ export default function SeriesNotes({ slug }: { slug: string }) {
     <section className="mt-6 space-y-3">
       <h2 className="font-display text-2xl font-bold">Guide notes</h2>
       {data?.notes.length === 0 && <p className="text-muted">No notes unlocked at this chapter yet.</p>}
-      {data?.notes.map((note) => <NoteItem key={note.id} note={note} />)}
+      {data && <NoteList notes={data.notes} />}
     </section>
   );
 }

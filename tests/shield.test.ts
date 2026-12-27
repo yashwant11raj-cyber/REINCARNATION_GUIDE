@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseProgress, toReading } from "../lib/progress.ts";
-import { parseReading, shieldNote } from "../lib/shield.ts";
+import { safeNext } from "../lib/redirect.ts";
+import { parseReading, shieldChecklist, shieldNote, visibleCitations } from "../lib/shield.ts";
 import type { NoteRow } from "../lib/types";
 
 const note: NoteRow = {
@@ -10,7 +11,9 @@ const note: NoteRow = {
   title: "Trick",
   category: "Magic Mechanics",
   risk_level: "Safe",
+  prerequisites: ["Jar"],
   steps: [],
+  citations: "Ch. 20: found; Ch. 80: the king betrays you",
   min_chapter: 20,
   update_chapter: 50,
   updated_intel: "It was a lie",
@@ -47,4 +50,37 @@ test("bad input is ignored", () => {
   assert.deepEqual(parseReading({ a: { format: "Anime", chapter: 1 } }), {});
   assert.deepEqual(parseReading({ a: { format: "Manga", chapter: "9999" } }), {});
   assert.deepEqual(parseReading({ a: { format: "Manga", chapter: -1 } }), {});
+});
+
+test("citations never reach past the reader", () => {
+  assert.deepEqual(shieldNote(note, { format: "Manhwa", chapter: 50 })?.citations, ["Ch. 20: found"]);
+  assert.deepEqual(visibleCitations("Ch. 20, 34, 61", 40), ["Ch. 20", "Ch. 34"]);
+  assert.deepEqual(visibleCitations("Ch. 20-90", 40), []);
+  assert.deepEqual(visibleCitations("the villain is the guild master", 999), []);
+  assert.deepEqual(visibleCitations(null, 10), []);
+});
+
+test("checklist is filtered by format and chapter", () => {
+  const raw = {
+    month_1: [
+      { text: "now", source_format: "Manhwa", min_chapter: 5 },
+      { text: "later", source_format: "Manhwa", min_chapter: 90 },
+      { text: "novel", source_format: "Web Novel", min_chapter: 1 },
+      { text: "no chapter", source_format: "Manhwa" },
+      null,
+    ],
+  };
+  assert.deepEqual(shieldChecklist(raw, { format: "Manhwa", chapter: 10 }), {
+    month_1: [{ text: "now", chapter: 5 }],
+    months_2_12: [],
+    year_2: [],
+  });
+  assert.deepEqual(shieldChecklist(null, { format: "Manga", chapter: 10 }).year_2, []);
+});
+
+test("login can only return to this site", () => {
+  assert.equal(safeNext("/series/a"), "/series/a");
+  for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "evil", null]) {
+    assert.equal(safeNext(bad), "/", String(bad));
+  }
 });
