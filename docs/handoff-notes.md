@@ -17,10 +17,22 @@ Browser downloads drop leading dots, so send multi-file phases as a zip (extract
 - Phase 4: COMPLETE and pushed (commit 29ea513). Owner's tests, lint, build and 26-check leak audit
   passed, and the owner reports trying the whole step 6 click-through.
 - Test data (04 + 06) is currently loaded in the owner's database.
-- Phase 5: phase-5.zip and docs/phase-5-guide.md delivered. Owner has not yet reported running it.
-  Tested here: 13 unit tests, lint, build, admin lock check, browser draft/edit/publish flow with
-  stand-in Gemini and login (real Gemini call not tested; scripts/check-gemini.mjs tests it).
-- Next after Phase 5 passes: Phase 6 (simulator, /community).
+- Phase 5: COMPLETE and pushed (commit 758dae2). Owner reports step 5 click-through works.
+- Owner's Gemini check: 3.8-flash returned 503 (high demand); gemini-3.5-flash-lite passed.
+  Use GEMINI_MODEL=gemini-3.5-flash-lite (also needed in Vercel env vars, Phase 9).
+- Seen once: flash-lite draft rejected with "bad update chapter".
+  TO FIX IN PHASE 7 (owner asked to defer): see cleanDrafts in lib/draft.ts and buildPrompt.
+- Owner ran supabase/07; unknown whether placeholders were edited (slug series-title-here).
+- Phase 6: phase-6.zip and docs/phase-6-guide.md delivered (2026-12-28). Owner has not yet reported
+  running it. Tested here: 16 unit tests, lint, build, audits, browser flow with stand-in Gemini/login.
+- Next after Phase 6 passes: Phase 7 (error and edge-case testing).
+
+## Phase 6 facts
+- /series/[slug]/simulator + /api/simulator (lib/simulate.ts): series name not sent to the model; steps
+  without a valid note number are dropped. A check is consumed before calling Gemini (failures count).
+- /community: components/RequestBoard.tsx; admin can change status/delete. NEXT_PUBLIC_DISCORD_INVITE optional.
+- lib/gemini.ts now retries once on 503.
+- For Phase 8: no per-user limit on creating series requests (needs a DB trigger).
 
 ## Phase 5 facts
 - lib/gemini.ts generateJson(system, user, schema): generateContent, responseFormat.text mimeType

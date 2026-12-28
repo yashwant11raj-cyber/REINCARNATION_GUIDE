@@ -14,9 +14,9 @@ export async function generateJson(system: string, user: string, schema: object)
   if (!key) throw new GeminiError("GEMINI_API_KEY is missing in .env.local", 500);
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    {
+  const signal = AbortSignal.timeout(55_000); // shared by both attempts
+  const send = () =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -26,15 +26,22 @@ export async function generateJson(system: string, user: string, schema: object)
           responseFormat: { text: { mimeType: "APPLICATION_JSON", schema } },
         },
       }),
-      signal: AbortSignal.timeout(55_000),
-    },
-  ).catch(() => {
-    throw new GeminiError("Gemini did not answer in time. Try again with shorter notes.");
-  });
+      signal,
+    }).catch(() => {
+      throw new GeminiError("Gemini did not answer in time. Try again.");
+    });
+
+  let response = await send();
+  if (response.status === 503) {
+    // "High demand" is usually brief, so try once more
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    response = await send();
+  }
 
   if (!response.ok) {
     console.error("Gemini", response.status, await response.text());
     if (response.status === 429) throw new GeminiError("Gemini free limit reached. Try again later.", 429);
+    if (response.status === 503) throw new GeminiError("Gemini is very busy. Try again in a few minutes.", 503);
     throw new GeminiError(`Gemini error ${response.status}. Details are in the terminal.`);
   }
 
@@ -45,6 +52,6 @@ export async function generateJson(system: string, user: string, schema: object)
     return JSON.parse(text);
   } catch {
     console.error("Gemini reply was not JSON", body.candidates?.[0]?.finishReason, body.promptFeedback);
-    throw new GeminiError("Gemini returned no usable draft. Try rewording the notes.");
+    throw new GeminiError("Gemini returned nothing usable. Try rewording your text.");
   }
 }

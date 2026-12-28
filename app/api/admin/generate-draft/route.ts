@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/admin";
 import { buildPrompt, cleanDrafts, draftSchema, MAX_RAW_NOTES } from "@/lib/draft";
 import { GeminiError, generateJson } from "@/lib/gemini";
+import { fromOtherSite } from "@/lib/http";
 import { isChapter, isFormat } from "@/lib/shield";
 
 export const maxDuration = 60;
@@ -10,8 +11,7 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 
 export async function POST(request: Request) {
   // Refuse requests sent by other websites
-  const origin = request.headers.get("origin");
-  if (origin && URL.parse(origin)?.host !== request.headers.get("host")) return fail("Forbidden", 403);
+  if (fromOtherSite(request)) return fail("Forbidden", 403);
 
   const { supabase, status } = await getAdmin();
   if (status !== 200) return fail("Admins only", status);

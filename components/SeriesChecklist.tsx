@@ -4,6 +4,7 @@ import { useShieldedData } from "@/hooks/useShieldedData";
 import { toReading } from "@/lib/progress";
 import { PHASES, type Checklist } from "@/lib/types";
 import { useProgress } from "./ProgressProvider";
+import SimulatorLink from "./SimulatorLink";
 
 export default function SeriesChecklist({ slug }: { slug: string }) {
   const { ready, progress } = useProgress();
@@ -37,6 +38,7 @@ export default function SeriesChecklist({ slug }: { slug: string }) {
             )}
           </details>
         ))}
+      <SimulatorLink slug={slug} />
     </section>
   );
 }
