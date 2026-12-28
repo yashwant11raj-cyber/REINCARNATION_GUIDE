@@ -25,6 +25,9 @@ Browser downloads drop leading dots, so send multi-file phases as a zip (extract
 - Owner ran supabase/07; unknown whether placeholders were edited (slug series-title-here).
 - Phase 6: phase-6.zip and docs/phase-6-guide.md delivered (2026-12-28). Owner has not yet reported
   running it. Tested here: 16 unit tests, lint, build, audits, browser flow with stand-in Gemini/login.
+- Phase 6 pushed (082184a); owner's tests, build and audits pass; manual steps only partly tried.
+- 2026-12-28: owner reported Google reusing the last account and slow pages/actions. Sent
+  login-fix.zip (prompt=select_account, scripts/time-check.mjs). Waiting for commit and timings.
 - Next after Phase 6 passes: Phase 7 (error and edge-case testing).
 
 ## Phase 6 facts

@@ -13,7 +13,12 @@ export default function LoginButtons({ next }: { next: string }) {
 
   async function login(provider: "google" | "discord") {
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
-    const { error } = await createClient().auth.signInWithOAuth({ provider, options: { redirectTo } });
+    // Without this, Google silently reuses the last account
+    const queryParams: Record<string, string> = provider === "google" ? { prompt: "select_account" } : {};
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider,
+      options: { redirectTo, queryParams },
+    });
     if (error) setError(error.message);
   }
 
