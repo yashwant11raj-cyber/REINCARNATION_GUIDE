@@ -25,10 +25,19 @@ Browser downloads drop leading dots, so send multi-file phases as a zip (extract
 - Owner ran supabase/07; unknown whether placeholders were edited (slug series-title-here).
 - Phase 6: phase-6.zip and docs/phase-6-guide.md delivered (2026-12-28). Owner has not yet reported
   running it. Tested here: 16 unit tests, lint, build, audits, browser flow with stand-in Gemini/login.
-- Phase 6 pushed (082184a); owner's tests, build and audits pass; manual steps only partly tried.
-- 2026-12-28: owner reported Google reusing the last account and slow pages/actions. Sent
-  login-fix.zip (prompt=select_account, scripts/time-check.mjs). Waiting for commit and timings.
-- Next after Phase 6 passes: Phase 7 (error and edge-case testing).
+- Phase 6: COMPLETE. Owner confirms steps 5 and 6 work. Login fix pushed (743e11e).
+- Phase 7: phase-7.zip and docs/phase-7-guide.md delivered (2026-12-29). Owner has not yet reported
+  running it. Fixed: phone overflow with long words, instant votes, parallel Explore queries, link
+  loading bar, broken Updated Intel drafts, error/not-found pages. Tested here (18 tests, audits,
+  320/375/1100 px stress test with stand-in services).
+- Owner's Supabase region is eu-west-1. Guide Part B recommends a new Mumbai project (optional);
+  confirm whether they moved. Phase 9: match Vercel function region to Supabase (Mumbai = bom1).
+- Next after Phase 7 passes: Phase 8 (security and privacy audit).
+- "Upgradation phase" the owner refers to = Phase 9 (tasks 9.4, 9.5).
+- TO DO IN PHASE 7 (owner deferred): some actions feel slow. Timings (next start, 2026-12-28):
+  Supabase direct ~430-500 ms warm (up to 1 s first), series page and notes API ~500 ms, static
+  community page ~5 ms. So most time is the Supabase round trip. Check project region (not yet
+  given), reduce sequential Supabase calls (proxy auth + page queries), add loading feedback.
 
 ## Phase 6 facts
 - /series/[slug]/simulator + /api/simulator (lib/simulate.ts): series name not sent to the model; steps

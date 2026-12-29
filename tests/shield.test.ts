@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseProgress, toReading } from "../lib/progress.ts";
 import { safeNext } from "../lib/redirect.ts";
+import { applyVote } from "../lib/votes.ts";
 import { parseReading, shieldChecklist, shieldNote, visibleCitations } from "../lib/shield.ts";
 import type { NoteRow } from "../lib/types";
 
@@ -83,4 +84,13 @@ test("login can only return to this site", () => {
   for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "/\t/evil.com", "evil", null]) {
     assert.equal(safeNext(bad), "/", String(bad));
   }
+});
+
+test("a vote can be added, moved and removed", () => {
+  const start = { lifesaver: 2, gamble: 1 };
+  const added = applyVote(start, "lifesaver");
+  assert.deepEqual(added, { lifesaver: 3, gamble: 1, mine: "lifesaver" });
+  const moved = applyVote(added, "gamble");
+  assert.deepEqual(moved, { lifesaver: 2, gamble: 2, mine: "gamble" });
+  assert.deepEqual(applyVote(moved, "gamble"), { lifesaver: 2, gamble: 1, mine: undefined });
 });

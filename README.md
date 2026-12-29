@@ -19,3 +19,4 @@ Keys go in `.env.local` (see `.env.example`).
 - [ ] Phase 4: series hub, checklist, two-layer cards, login and voting
 - [ ] Phase 5: AI-assisted admin drafter
 - [ ] Phase 6: survival simulator and community board
+- [ ] Phase 7: error and edge-case testing

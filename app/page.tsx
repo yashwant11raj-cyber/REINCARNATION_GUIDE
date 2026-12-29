@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LinkPending from "@/components/LinkPending";
 import SeriesCard from "@/components/SeriesCard";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -42,8 +43,9 @@ export default async function HomePage() {
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {shown.map((item) =>
           series.length ? (
-            <Link key={item.id} href={`/series/${item.slug}`} className="block rounded-r-xl">
+            <Link key={item.id} href={`/series/${item.slug}`} className="relative block rounded-r-xl">
               <SeriesCard series={item} />
+              <LinkPending />
             </Link>
           ) : (
             <SeriesCard key={item.id} series={item} />

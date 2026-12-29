@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
   try {
     const { system, user } = buildPrompt({ series: series.title, format, maxChapter, rawNotes });
-    const { notes, rejected } = cleanDrafts(await generateJson(system, user, draftSchema), maxChapter);
+    const { notes, rejected, notices } = cleanDrafts(await generateJson(system, user, draftSchema), maxChapter);
     if (notes.length) {
       const { error } = await supabase.from("guide_notes").insert(
         // status is set here, never taken from the model or the browser
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         return fail("Could not save the drafts.", 500);
       }
     }
-    return NextResponse.json({ saved: notes.length, rejected });
+    return NextResponse.json({ saved: notes.length, rejected, notices });
   } catch (error) {
     if (error instanceof GeminiError) return fail(error.message, error.status);
     console.error(error);

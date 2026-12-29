@@ -39,7 +39,7 @@ export default function Explorer() {
         <p className="mt-6 text-muted">Nothing unlocked for this tag yet.</p>
       )}
 
-      <div className="mt-6 grid gap-3 md:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         {data && <NoteList notes={data.notes} showSeries />}
         {data?.locked.map((series) => (
           <article key={series.slug} className="rounded-lg border border-line bg-surface p-4">

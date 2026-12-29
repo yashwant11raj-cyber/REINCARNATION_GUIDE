@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { applyVote, type NoteVotes, type VoteType } from "@/lib/votes";
 import { useUser } from "./useUser";
-
-export type VoteType = "lifesaver" | "gamble";
-export type NoteVotes = { lifesaver: number; gamble: number; mine?: VoteType };
 
 /** Vote totals for the notes on screen, plus this user's own votes. */
 export function useVotes(noteIds: string[]) {
@@ -51,6 +49,8 @@ export function useVotes(noteIds: string[]) {
     setBusy(true);
     const mine = votes[noteId]?.mine;
     const table = supabase.from("note_votes");
+    const before = votes[noteId];
+    if (before) setVotes((all) => ({ ...all, [noteId]: applyVote(before, type) }));
     let result;
     if (mine === type) {
       result = await table.delete().eq("note_id", noteId).eq("user_id", userId);
@@ -63,6 +63,7 @@ export function useVotes(noteIds: string[]) {
         result = await table.update({ vote_type: type }).eq("note_id", noteId).eq("user_id", userId);
       }
     }
+    if (result.error && before) setVotes((all) => ({ ...all, [noteId]: before }));
     await load();
     if (result.error) setError(true);
     setBusy(false);

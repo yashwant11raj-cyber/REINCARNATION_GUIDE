@@ -41,6 +41,7 @@
 body {
   background: var(--bg);
   color: var(--text);
+  overflow-wrap: anywhere; /* very long words must not push a phone screen sideways */
 }
 
 :focus-visible {

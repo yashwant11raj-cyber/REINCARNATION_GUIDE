@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { NoteVotes, VoteType } from "@/hooks/useVotes";
+import type { NoteVotes, VoteType } from "@/lib/votes";
 
 const choices: { type: VoteType; label: string }[] = [
   { type: "lifesaver", label: "Life-Saver" },
@@ -28,10 +28,11 @@ export default function VoteButtons({ votes, loggedIn, busy, onVote }: Props) {
           <button
             key={type}
             type="button"
-            disabled={busy || !votes}
+            disabled={!votes}
+            aria-busy={busy}
             aria-pressed={votes?.mine === type}
             onClick={() => onVote(type)}
-            className={`${style} cursor-pointer disabled:cursor-wait ${
+            className={`${style} cursor-pointer disabled:cursor-wait aria-busy:cursor-progress ${
               votes?.mine === type ? "border-accent bg-accent text-on-accent" : "border-line"
             }`}
           >

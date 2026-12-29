@@ -16,11 +16,13 @@ export default function DraftForm({ series, onSaved }: { series: AdminSeries[]; 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [rejected, setRejected] = useState<string[]>([]);
+  const [notices, setNotices] = useState<string[]>([]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setRejected([]);
+    setNotices([]);
     setMessage("Asking Gemini… this can take a minute.");
     try {
       const response = await fetch("/api/admin/generate-draft", {
@@ -33,6 +35,7 @@ export default function DraftForm({ series, onSaved }: { series: AdminSeries[]; 
       else {
         setMessage(`Saved ${data.saved} draft(s).`);
         setRejected(data.rejected);
+        setNotices(data.notices);
         onSaved();
       }
     } catch {
@@ -79,6 +82,9 @@ export default function DraftForm({ series, onSaved }: { series: AdminSeries[]; 
         {busy ? "Generating…" : "Generate drafts"}
       </button>
       <p role="status" className="text-sm">{message}</p>
+      {notices.map((notice, index) => (
+        <p key={index} className="text-sm">⚠ {notice}</p>
+      ))}
       {rejected.length > 0 && (
         <div className="text-sm">
           <p className="font-semibold">Thrown away by the spoiler check:</p>

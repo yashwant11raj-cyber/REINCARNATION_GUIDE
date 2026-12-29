@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AuthButton from "./AuthButton";
+import LinkPending from "./LinkPending";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
@@ -31,11 +32,12 @@ export default function SiteNav() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-3 py-2 text-sm ${
+                className={`relative rounded-md px-3 py-2 text-sm ${
                   active ? "bg-surface-2 font-semibold text-text" : "text-muted hover:text-text"
                 }`}
               >
                 {link.label}
+                <LinkPending />
               </Link>
             );
           })}

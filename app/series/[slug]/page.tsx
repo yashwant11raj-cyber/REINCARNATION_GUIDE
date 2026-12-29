@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import OfficialLinks from "@/components/OfficialLinks";
 import SeriesChecklist from "@/components/SeriesChecklist";
 import SeriesNotes from "@/components/SeriesNotes";
@@ -9,7 +10,7 @@ import type { SeriesSummary } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function loadSeries(slug: string) {
+const loadSeries = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("series")
@@ -18,7 +19,7 @@ async function loadSeries(slug: string) {
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data as (SeriesSummary & { official_links: unknown }) | null;
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const series = await loadSeries((await params).slug);

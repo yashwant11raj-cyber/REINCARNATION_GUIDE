@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const tracked = Object.entries(reading).filter(([key]) => !slug || key === slug);
   const supabase = await createClient();
 
-  const results = await Promise.all(
+  const notesQuery = Promise.all(
     tracked.map(async ([seriesSlug, position]) => {
       let query = supabase
         .from("guide_notes")
@@ -45,7 +45,11 @@ export async function POST(request: Request) {
     .limit(1, { referencedTable: "guide_notes" })
     .order("title");
   if (category) lockedQuery = lockedQuery.eq("guide_notes.category", category);
-  const locked = slug ? { data: [], error: null } : await lockedQuery;
+  // Both run together, so the reader waits for one round trip, not two
+  const [results, locked] = await Promise.all([
+    notesQuery,
+    slug ? Promise.resolve({ data: [], error: null }) : lockedQuery,
+  ]);
 
   if (locked.error || results.some((result) => result.error)) {
     console.error(locked.error ?? results.find((result) => result.error)?.error);

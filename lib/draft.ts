@@ -40,12 +40,15 @@ export function cleanDrafts(raw: unknown, maxChapter: number) {
   const items = (raw as { notes?: unknown })?.notes;
   const notes: NewNote[] = [];
   const rejected: string[] = [];
+  const notices: string[] = [];
 
   for (const item of (Array.isArray(items) ? items : []).slice(0, MAX_DRAFTS)) {
     const data = (item ?? {}) as Record<string, unknown>;
     const title = str(data.title);
     const min = chapterOf(data.min_chapter);
-    const intel = str(data.updated_intel);
+    // Small models sometimes write "None" instead of leaving the field out
+    const written = str(data.updated_intel);
+    const intel = /^(none|n\/a|null|nil|-+|no (update|updates|change|changes))\.?$/i.test(written) ? "" : written;
     const update = intel ? chapterOf(data.update_chapter) : null;
     const citations = str(data.citations);
     const everything = [title, ...list(data.prerequisites), ...list(data.steps), citations, intel].join("\n");
@@ -55,9 +58,12 @@ export function cleanDrafts(raw: unknown, maxChapter: number) {
     else if (!CATEGORIES.includes(data.category as Category)) reject("unknown category");
     else if (!RISK_LEVELS.includes(data.risk_level as RiskLevel)) reject("unknown risk level");
     else if (min === null || min > maxChapter) reject("first chapter is past your limit");
-    else if (intel && (update === null || update < min || update > maxChapter)) reject("bad update chapter");
+    else if (update !== null && update > maxChapter) reject("update chapter is past your limit");
     else if (mentionedChapters(everything).some((c) => c > maxChapter)) reject("mentions a chapter past your limit");
     else {
+      // An update without a usable chapter is dropped; the rest of the card is still good
+      const usable = update !== null && update >= min;
+      if (intel && !usable) notices.push(`${title}: removed Updated Intel (no valid chapter). Add it by hand if needed.`);
       notes.push({
         title,
         category: data.category as Category,
@@ -66,12 +72,12 @@ export function cleanDrafts(raw: unknown, maxChapter: number) {
         steps: list(data.steps),
         citations: citations || null,
         min_chapter: min,
-        update_chapter: update,
-        updated_intel: intel || null,
+        update_chapter: usable ? update : null,
+        updated_intel: usable ? intel : null,
       });
     }
   }
-  return { notes, rejected };
+  return { notes, rejected, notices };
 }
 
 export const draftSchema = {
@@ -112,6 +118,7 @@ Rules, in order of importance:
 5. min_chapter is the chapter where the method first appears. If the notes do not say, use ${maxChapter}.
 6. Title, prerequisites and steps must contain nothing learned after min_chapter. If a later chapter shows the method was flawed, upgraded or a lie, put that only in updated_intel with update_chapter.
 7. citations lists chapters as "Ch. N: short remark" separated by ";". No other numbers in the remarks.
+8. Include updated_intel only when a LATER chapter changes the method, and always give its update_chapter. Otherwise leave both fields out.
 Make at most ${MAX_DRAFTS} cards, one per distinct method. Return an empty list if the notes contain none.`;
 
   const user = JSON.stringify({ series, format, max_chapter: maxChapter, source_notes: rawNotes });
