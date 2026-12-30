@@ -1,6 +1,17 @@
 "use client";
 
+import { useLayoutEffect } from "react";
+
 export default function ThemeToggle() {
+  // Some pages (a missing series) are redrawn in the browser, which resets the theme to dark.
+  useLayoutEffect(() => {
+    try {
+      if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+    } catch {
+      // Storage blocked: keep the default theme.
+    }
+  }, []);
+
   function toggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === "light" ? "dark" : "light";

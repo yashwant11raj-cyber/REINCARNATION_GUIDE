@@ -9,14 +9,35 @@ Stack: Next.js (App Router), Tailwind CSS, Supabase, Gemini API, Vercel.
     npm install
     npm run dev        # http://localhost:3000
 
-Keys go in `.env.local` (see `.env.example`).
+Use `localhost`, not `127.0.0.1`: pages stay stuck on loading there.
+
+Keys go in `.env.local` (see `.env.example`). Never commit that file.
+
+## Database setup
+Run these in the Supabase SQL Editor:
+1. `supabase/01_schema.sql` (tables, security rules)
+2. `supabase/02_verify.sql` (checks the setup)
+3. Log in once on the site, then `supabase/03_make_admin.sql` with your email
+
+Test data files (04, 06, 08) are optional. 05 and 09 remove test data.
+To add a series, edit and run `supabase/07_add_series_template.sql`.
+
+The admin page is at `/admin`. It has no menu link.
+
+## Checks
+    npm test
+    npm run typecheck
+    npm run lint
+    npm run build
 
 ## Progress
 - [x] Phase 0: accounts and environment
 - [x] Phase 1: database schema and Row Level Security
 - [x] Phase 2: project scaffold and dual theme
 - [x] Phase 3: multi-format Spoiler Shield
-- [ ] Phase 4: series hub, checklist, two-layer cards, login and voting
-- [ ] Phase 5: AI-assisted admin drafter
-- [ ] Phase 6: survival simulator and community board
-- [ ] Phase 7: error and edge-case testing
+- [x] Phase 4: series hub, checklist, two-layer cards, login and voting
+- [x] Phase 5: AI-assisted admin drafter
+- [x] Phase 6: survival simulator and community board
+- [x] Phase 7: error and edge-case testing
+- [ ] Phase 8: security and privacy audit
+- [ ] Phase 9: deployment and post-launch upgrades
