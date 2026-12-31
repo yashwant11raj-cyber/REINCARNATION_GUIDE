@@ -19,6 +19,9 @@ Run these in the Supabase SQL Editor:
 2. `supabase/02_verify.sql` (checks the setup)
 3. Log in once on the site, then `supabase/03_make_admin.sql` with your email
 
+4. `supabase/10_phase8_security.sql` (extra limits)
+5. `supabase/11_rls_attack_test.sql` (every row should say PASS)
+
 Test data files (04, 06, 08) are optional. 05 and 09 remove test data.
 To add a series, edit and run `supabase/07_add_series_template.sql`.
 
@@ -39,5 +42,5 @@ The admin page is at `/admin`. It has no menu link.
 - [x] Phase 5: AI-assisted admin drafter
 - [x] Phase 6: survival simulator and community board
 - [x] Phase 7: error and edge-case testing
-- [ ] Phase 8: security and privacy audit
+- [x] Phase 8: security and privacy audit
 - [ ] Phase 9: deployment and post-launch upgrades

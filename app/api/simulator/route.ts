@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateJson, GeminiError } from "@/lib/gemini";
 import { fromOtherSite } from "@/lib/http";
+import { cleanText, readJson } from "@/lib/input";
 import { parseReading, shieldChecklist, shieldNote } from "@/lib/shield";
 import { buildSimulation, cleanPlan, DAILY_LIMIT, MAX_NOTES, MAX_SCENARIO, MIN_SCENARIO, planSchema } from "@/lib/simulate";
 import { createClient } from "@/lib/supabase/server";
@@ -17,10 +18,10 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return fail("Log in to use the simulator.", 401);
 
-  const body = await request.json().catch(() => null);
+  const body = await readJson(request);
   const slug = typeof body?.slug === "string" ? body.slug : "";
   const position = parseReading(body?.reading)[slug];
-  const scenario = typeof body?.scenario === "string" ? body.scenario.trim() : "";
+  const scenario = cleanText(body?.scenario);
   if (!position) return fail("Set your format and chapter first.", 400);
   if (scenario.length < MIN_SCENARIO || scenario.length > MAX_SCENARIO) {
     return fail(`Describe your situation in ${MIN_SCENARIO} to ${MAX_SCENARIO} characters.`, 400);
@@ -64,7 +65,7 @@ export async function POST(request: Request) {
   try {
     const { system, user } = buildSimulation(notes, checklist, scenario);
     const raw = await generateJson(system, user, planSchema);
-    return NextResponse.json(cleanPlan(raw, notes.map((note) => note.title)));
+    return NextResponse.json(cleanPlan(raw, notes.map((note) => note.title), position.chapter));
   } catch (error) {
     if (!(error instanceof GeminiError)) console.error(error);
     const message = error instanceof GeminiError ? error.message : "Something went wrong.";

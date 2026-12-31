@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { readJson } from "@/lib/input";
 import { parseReading, shieldNote } from "@/lib/shield";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORIES, type Category, type NoteRow } from "@/lib/types";
 
 // Filtering happens here, on the server, so hidden text never reaches the page.
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
+  const body = await readJson(request);
   if (typeof body !== "object" || body === null) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }

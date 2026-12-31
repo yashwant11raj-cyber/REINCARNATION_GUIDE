@@ -47,11 +47,17 @@ export default function RequestBoard() {
     load();
   }, [load]);
 
-  async function run(action: PromiseLike<{ error: { code?: string } | null }>) {
+  async function run(action: PromiseLike<{ error: { code?: string; message: string } | null }>) {
     setBusy(true);
     const result = await action;
     // 23505: already upvoted in another tab, which a reload will show
-    setError(result.error && result.error.code !== "23505" ? "That did not save. Refresh and try again." : "");
+    setError(
+      !result.error || result.error.code === "23505"
+        ? ""
+        : result.error.message.includes("request_limit")
+          ? "You can post 5 requests a day. Try again tomorrow."
+          : "That did not save. Refresh and try again.",
+    );
     await load();
     setBusy(false);
     return !result.error;

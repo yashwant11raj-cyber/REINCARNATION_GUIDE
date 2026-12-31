@@ -38,9 +38,10 @@ test("advice without a real note is dropped", () => {
       ],
     },
     ["Moss"],
+    10,
   );
   assert.deepEqual(plan, { odds: "Risky", steps: [{ advice: "Eat moss", sources: ["Moss"] }] });
-  assert.deepEqual(cleanPlan(null, []).steps, []);
+  assert.deepEqual(cleanPlan(null, [], 10).steps, []);
 });
 
 test("only this site and real Discord invites are accepted", () => {

@@ -3,6 +3,7 @@ import { getAdmin } from "@/lib/admin";
 import { buildPrompt, cleanDrafts, draftSchema, MAX_RAW_NOTES } from "@/lib/draft";
 import { GeminiError, generateJson } from "@/lib/gemini";
 import { fromOtherSite } from "@/lib/http";
+import { cleanText, readJson } from "@/lib/input";
 import { isChapter, isFormat } from "@/lib/shield";
 
 export const maxDuration = 60;
@@ -16,9 +17,9 @@ export async function POST(request: Request) {
   const { supabase, status } = await getAdmin();
   if (status !== 200) return fail("Admins only", status);
 
-  const body = await request.json().catch(() => null);
+  const body = await readJson(request, 100_000);
   const { seriesId, format, maxChapter } = body ?? {};
-  const rawNotes = typeof body?.rawNotes === "string" ? body.rawNotes.trim() : "";
+  const rawNotes = cleanText(body?.rawNotes);
   if (typeof seriesId !== "string" || !isFormat(format) || !isChapter(maxChapter)) {
     return fail("Choose a series, format and max chapter.", 400);
   }
