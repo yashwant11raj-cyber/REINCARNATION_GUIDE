@@ -34,10 +34,9 @@ await refused("Cannot read profiles", "GET", "profiles?select=id,role");
 await refused("Cannot read votes", "GET", "note_votes?select=user_id");
 await refused("Cannot use a simulator check", "POST", "rpc/consume_ai_check", {});
 
-const drafts = await call("GET", "guide_notes?select=id&status=eq.draft");
-const hidden = Array.isArray(drafts.data) && drafts.data.length === 0;
-if (!hidden) failed++;
-console.log(`${hidden ? "PASS" : "FAIL"}  Cannot read drafts`);
+// Published notes and checklists are only served by the website, chapter by chapter
+await refused("Cannot read notes directly", "GET", "guide_notes?select=id");
+await refused("Cannot read checklists directly", "GET", "series?select=year_one_two_checklist");
 
-console.log(failed ? `\n${failed} check(s) failed.` : "\nThe public key cannot change anything.");
+console.log(failed ? `\n${failed} check(s) failed.` : "\nThe public key cannot change anything or read notes.");
 process.exitCode = failed ? 1 : 0;

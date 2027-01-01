@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { cleanText, readJson } from "../lib/input.ts";
 import { isOfficialLink } from "../lib/publishers.ts";
@@ -38,4 +40,14 @@ test("only official publisher links count", () => {
   ]) {
     assert.ok(!isOfficialLink(bad), bad);
   }
+});
+
+test("the secret key is used in one server file only", () => {
+  const users = ["app", "components", "hooks", "lib"].flatMap((folder) =>
+    readdirSync(folder, { recursive: true, encoding: "utf8" })
+      .filter((name) => /\.tsx?$/.test(name))
+      .map((name) => join(folder, name).replaceAll("\\", "/"))
+      .filter((file) => readFileSync(file, "utf8").includes("SUPABASE_SECRET_KEY")),
+  );
+  assert.deepEqual(users, ["lib/supabase/published.ts"]);
 });

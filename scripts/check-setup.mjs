@@ -16,6 +16,8 @@ report(major >= 22, `Node.js ${process.versions.node}`, "install the current LTS
 report(Boolean(url), "Supabase URL is set", "add it to .env.local");
 report(Boolean(key?.startsWith("sb_publishable_")), "Publishable key is set",
   "it must start with sb_publishable_");
+report(Boolean(process.env.SUPABASE_SECRET_KEY?.startsWith("sb_secret_")), "Secret key is set",
+  "add SUPABASE_SECRET_KEY to .env.local; it starts with sb_secret_");
 report(Boolean(gemini), "Gemini key is set", "add it to .env.local");
 
 async function attempt(label, fn) {
@@ -48,6 +50,14 @@ if (url && key) {
     });
     report(write.status === 401 || write.status === 403,
       "Logged-out write is blocked", `HTTP ${write.status}: paste this output to Claude`);
+  });
+}
+
+const secret = process.env.SUPABASE_SECRET_KEY;
+if (url && secret) {
+  await attempt("Secret key", async () => {
+    const res = await fetch(`${url}/rest/v1/guide_notes?select=id&limit=1`, { headers: { apikey: secret } });
+    report(res.ok, "Server can read notes", `HTTP ${res.status}: check SUPABASE_SECRET_KEY`);
   });
 }
 

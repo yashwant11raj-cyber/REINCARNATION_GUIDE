@@ -1,5 +1,5 @@
 -- Phase 8: attacks your own database as a logged-out visitor and as a normal user.
--- Run in the SQL Editor after 10_phase8_security.sql. Every row should say PASS.
+-- Run in the SQL Editor after 10_phase8_security.sql and 12_close_public_notes.sql. Every row should say PASS.
 -- Test rows are created and then rolled back, so your data does not change.
 
 create or replace function pg_temp.attack_test()
@@ -62,8 +62,20 @@ begin
           format('insert into public.note_votes (note_id, user_id, vote_type) values (%L, gen_random_uuid(), ''gamble'')', pub)),
         ('User cannot vote on a draft', 'authenticated', 'blocked',
           format('insert into public.note_votes (note_id, vote_type) values (%L, ''gamble'')', dra)),
-        ('Control: visitor can read a published note', 'anon', 'works',
+        ('Visitor cannot read published notes directly', 'anon', 'blocked',
           format('select id from public.guide_notes where id = %L', pub)),
+        ('User cannot read published notes directly', 'authenticated', 'blocked',
+          format('select id from public.guide_notes where id = %L', pub)),
+        ('Visitor cannot read checklists directly', 'anon', 'blocked',
+          'select year_one_two_checklist from public.series'),
+        ('User cannot read checklists directly', 'authenticated', 'blocked',
+          'select year_one_two_checklist from public.series'),
+        ('Control: visitor can read the series list', 'anon', 'works',
+          format('select id, title from public.series where id = %L', sid)),
+        ('Control: server can read a published note', 'service_role', 'works',
+          format('select id from public.guide_notes where id = %L', pub)),
+        ('Control: user can vote on a published note', 'authenticated', 'works',
+          format('insert into public.note_votes (note_id, vote_type) values (%L, ''gamble'')', pub)),
         ('Control: user can post a request', 'authenticated', 'works',
           'insert into public.series_requests (title, format) values (''xx'', ''Bug'')'),
         ('User is stopped after 5 requests a day', 'authenticated', 'limit',

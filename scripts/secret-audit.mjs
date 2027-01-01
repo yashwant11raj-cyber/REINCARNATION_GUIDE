@@ -14,9 +14,12 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer
 
 const gemini = process.env.GEMINI_API_KEY ?? "";
 const patterns = [/AIza[0-9A-Za-z_-]{35}/, /AQ\.[0-9A-Za-z_-]{30,}/, /sb_secret_[0-9A-Za-z_-]{16,}/, /GOCSPX-[0-9A-Za-z_-]{20,}/];
-const leaks = (text) => (gemini && text.includes(gemini)) || patterns.some((pattern) => pattern.test(text));
+const secret = process.env.SUPABASE_SECRET_KEY ?? "";
+const leaks = (text) =>
+  [gemini, secret].some((value) => value && text.includes(value)) || patterns.some((pattern) => pattern.test(text));
 
 check("Gemini key is set in .env.local", gemini.length > 10);
+check("Supabase secret key is set in .env.local", secret.startsWith("sb_secret_"));
 check(
   "No secret is named NEXT_PUBLIC_",
   !Object.entries(process.env).some(

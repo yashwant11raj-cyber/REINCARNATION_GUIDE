@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { readJson } from "@/lib/input";
 import { parseReading, shieldChecklist } from "@/lib/shield";
-import { createClient } from "@/lib/supabase/server";
+import { rawChecklist } from "@/lib/supabase/published";
 
 // Filtered on the server, so locked entries are never sent to the page.
 export async function POST(request: Request) {
@@ -10,12 +10,7 @@ export async function POST(request: Request) {
   const position = parseReading(body?.reading)[slug];
   if (!position) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("series")
-    .select("year_one_two_checklist")
-    .eq("slug", slug)
-    .maybeSingle();
+  const { data, error } = await rawChecklist(slug);
 
   if (error) {
     console.error(error);

@@ -20,7 +20,8 @@ Run these in the Supabase SQL Editor:
 3. Log in once on the site, then `supabase/03_make_admin.sql` with your email
 
 4. `supabase/10_phase8_security.sql` (extra limits)
-5. `supabase/11_rls_attack_test.sql` (every row should say PASS)
+5. `supabase/12_close_public_notes.sql` (notes are served by the website only)
+6. `supabase/11_rls_attack_test.sql` (every row should say PASS)
 
 Test data files (04, 06, 08) are optional. 05 and 09 remove test data.
 To add a series, edit and run `supabase/07_add_series_template.sql`.

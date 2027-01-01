@@ -4,6 +4,7 @@ import { fromOtherSite } from "@/lib/http";
 import { cleanText, readJson } from "@/lib/input";
 import { parseReading, shieldChecklist, shieldNote } from "@/lib/shield";
 import { buildSimulation, cleanPlan, DAILY_LIMIT, MAX_NOTES, MAX_SCENARIO, MIN_SCENARIO, planSchema } from "@/lib/simulate";
+import { publishedNotes, rawChecklist } from "@/lib/supabase/published";
 import { createClient } from "@/lib/supabase/server";
 import { PHASES, type NoteRow } from "@/lib/types";
 
@@ -28,13 +29,8 @@ export async function POST(request: Request) {
   }
 
   const [series, rows] = await Promise.all([
-    supabase.from("series").select("year_one_two_checklist").eq("slug", slug).maybeSingle(),
-    supabase
-      .from("guide_notes")
-      .select(
-        "id, source_format, title, category, risk_level, prerequisites, steps, citations, min_chapter, update_chapter, updated_intel, series!inner(slug, title)",
-      )
-      .eq("status", "published")
+    rawChecklist(slug),
+    publishedNotes()
       .eq("series.slug", slug)
       .eq("source_format", position.format)
       .lte("min_chapter", position.chapter)
