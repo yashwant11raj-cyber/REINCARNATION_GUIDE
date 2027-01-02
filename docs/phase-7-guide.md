@@ -30,16 +30,8 @@ Run `npm run dev`, then in a second window:
 
     node scripts/leak-audit.mjs
     node scripts/admin-audit.mjs
-    node scripts/simulator-audit.mjs
 
-### 4. Simulator limit (task 7.3)
-Reset today's count in the Supabase SQL Editor:
-
-    delete from public.ai_usage_logs where used_date = (now() at time zone 'utc')::date;
-
-Ask the simulator three times. The third must say "Daily limit reached (2/2)."
-
-### 5. Phone check (task 7.4)
+### 4. Phone check (task 7.4)
 Run `supabase/08_stress_test_data.sql`. In the browser press F12, choose the
 device toolbar and set the width to 375.
 
@@ -47,12 +39,12 @@ device toolbar and set the width to 375.
 |---|---|
 | Home, the "Stress" series (Manga, chapter 5) | No sideways scrolling |
 | View method on the long card | Popup scrolls up and down only |
-| Explore, Community, Simulator, Admin | No sideways scrolling |
+| Explore, Community, Admin | No sideways scrolling |
 | /series/nothing | "This page is not in the grimoire" |
 
 Then run `supabase/09_remove_stress_data.sql`.
 
-### 6. Commit
+### 5. Commit
 Tick Phase 7 in README.md, then:
 
     git add .

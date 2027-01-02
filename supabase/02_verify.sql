@@ -1,7 +1,7 @@
 -- Run after 01_schema.sql. Every row should say PASS.
 with t(name) as (
   values ('profiles'), ('series'), ('guide_notes'), ('note_votes'),
-         ('series_requests'), ('series_request_votes'), ('ai_usage_logs')
+         ('series_requests'), ('series_request_votes')
 ),
 checks(check_name, ok) as (
   select 'table + RLS: ' || t.name, coalesce(c.relrowsecurity, false)
@@ -16,9 +16,6 @@ checks(check_name, ok) as (
   union all
   select 'users cannot change their own role',
          not has_column_privilege('authenticated', 'public.profiles', 'role', 'update')
-  union all
-  select 'users cannot reset their AI usage',
-         not has_table_privilege('authenticated', 'public.ai_usage_logs', 'update')
   union all
   select 'every login has a profile',
          not exists (select 1 from auth.users u

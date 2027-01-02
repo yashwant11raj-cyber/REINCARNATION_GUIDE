@@ -1,6 +1,7 @@
 PROJECT TITLE: Reincarnation & Isekai Survival Compendium (Working Title: "Isekai Grimoire")
-PROJECT TYPE: Free-to-Use Multi-Format Web Application (Manga, Manhwa, Web Novel)
-TECH STACK: Next.js (App Router), Tailwind CSS, Supabase (PostgreSQL + Auth), Google Gemini Free API, GitHub, Vercel.
+PROJECT TYPE: Free, ad-free, non-commercial web application with installable apps (Manga, Manhwa, Web Novel; Light Novel planned)
+PLATFORMS: Website (live first), Android, Windows and iPhone (Add to Home Screen)
+TECH STACK: Next.js (App Router), Tailwind CSS, Supabase (PostgreSQL + Auth), Google Gemini Free API (admin drafting only), GitHub, Vercel.
 
 ====================================================================
 1. CORE VISION & VALUE PROPOSITION
@@ -15,12 +16,17 @@ A spoiler-safe, structured "Player's Handbook" and survival guide for reincarnat
 - Dynamic CSS "Adventurer's Grimoire" Covers: Each series card is rendered dynamically via code using its Title, Format Badge (Manga/Manhwa/Novel), World Danger Rank (S-Rank to F-Rank), and a custom SVG genre emblem (e.g., cauldron, sword, compass) over a textured gradient.
 - Official Links Only: Each series page links only to official legal platforms (e.g., WEBTOON, MANGA Plus, Tapas, Yen Press). No scanlation or piracy links are permitted.
 - Standard Disclaimer Footer: Displayed site-wide clarifying unofficial fan-made commentary status.
+- Original Writing Only: Notes are written in our own words. No copied text, panels or artwork.
+- Privacy Page and Contact: What is stored, how to ask for deletion, and how rights holders can request a takedown.
 
 ====================================================================
 3. CORE FEATURES & USER EXPERIENCE
 ====================================================================
 A. Multi-Format Spoiler Shield (Per-Series + Format Tracking)
 - Because Manga, Manhwa, and Web Novels for the same title have different chapter counts, progress is tracked per Series + Format (e.g., "Series X - Manhwa - Ch. 145") in browser localStorage.
+- Light Novel (planned): tracked by volume, because its story can differ from the Web Novel.
+- Served by the Website Only: Notes and checklists cannot be read directly from the database with the public key.
+- Honest Limit: The shield trusts the progress the reader enters.
 - Novel Spoiler Toggle: Web Novel notes are hidden by default unless the user explicitly selects Web Novel as their active format for that series.
 - Retcon / Upgrade Protection: Guide notes support two chapter numbers: `min_chapter` (when the trick first appears) and `update_chapter` (if a later chapter reveals the trick was flawed, upgraded, or a lie). The "Updated Intel" callout stays hidden until the user passes `update_chapter`.
 - Global Tag Spoiler Guard: When browsing multi-series tags (e.g., all "Alchemy" notes across all series), cards belonging to series not yet in the user's Reading List are blurred with a prompt: "Reading [Series Name]? Set your chapter to unlock."
@@ -30,7 +36,6 @@ B. Series Hub & "Year 1–2 Survival Checklist"
   1. Month 1 (Immediate Survival): Basic food, shelter, appraisal/language skills, and avoiding instant death flags.
   2. Months 2–12 (Foundation & Power): Hidden stat unlocks, reliable income, key allies, and essential crafting tools.
   3. Year 2 (Major Events & Disasters): Preparing for fixed world disasters, wars, or academy arcs before they trigger.
-- End-of-Checklist / Card CTA: A button ("Test your survival odds in this world ->") that opens the AI Scenario Simulator pre-loaded with that series' verified notes.
 
 C. Two-Layer "Guide Note" Cards
 - Layer 1 (Quick Reference Feed View):
@@ -48,15 +53,9 @@ C. Two-Layer "Guide Note" Cards
 D. Multi-Series Cross-Tagging
 - Global filter view allowing users to search mechanics across all series simultaneously (e.g., viewing every "Monster Cooking", "Necromancy", or "Guild Loophole" entry across 20+ titles, strictly filtered by their Spoiler Shield).
 
-E. AI "Isekai Survival Simulator" (Rate-Limited)
-- Powered by Google Gemini Free API.
-- Logged-in users select a series and enter a survival scenario (e.g., "I woke up as a level 1 villager in the Demon Forest with no magic").
-- The AI generates a survival plan strictly constrained to verified guide notes in the database up to the user's current chapter.
-- Cost & Abuse Protection: Restricted to logged-in users with a hard database cap of 2 checks per user per day.
-
-F. Community & Series Request Hub (/community)
+E. Community & Series Request Hub (/community)
 - Users do not publish guide notes directly. Instead, the Community Hub features:
-  1. Series Request & Bug Board: Logged-in users submit new Manga/Manhwa/Novel titles they want added next or report bugs, and upvote existing requests (`Planned`, `In Progress`, `Done`).
+  1. Series Request & Bug Board: Logged-in users submit new Manga/Manhwa/Novel titles they want added next or report bugs, and upvote existing requests (`Planned`, `In Progress`, `Done`). Limit: 5 requests per user per day.
   2. External Community Link: Invite link to an official Discord server for live discussions.
 
 ====================================================================
@@ -73,4 +72,14 @@ F. Community & Series Request Hub (/community)
 - Visual Theme (Dual Mode):
   * Default Dark Mode ("Ancient Grimoire"): Deep Navy/Charcoal (#0B1120), Arcane Gold accents (#F59E0B), crisp parchment-white text.
   * Light Mode Toggle ("Adventurer's Parchment"): Warm aged-paper background (#F5EFE6), ink-black typography, crimson stamp badges.
-- Authentication: One-click Google and Discord OAuth via Supabase Auth. Browsing and Spoiler Shield settings require no login; voting, requesting series, and using the 2/day AI Simulator require login.
+- Authentication: One-click Google and Discord OAuth via Supabase Auth. Browsing and Spoiler Shield settings require no login; voting and requesting series require login. Accounts are for people 18 and over.
+
+====================================================================
+6. PLANNED FEATURES (see the roadmap for order)
+====================================================================
+- Reader Tools: risk filter, Include / Exclude tag pills, Survival Readiness bar, Pocket Grimoire export, official and database badges.
+- Apps: installable PWA, Android and Windows downloads through GitHub Releases.
+- Discovery: format chapter mapping (suggestion only), Recently Updated Intel feed, random survival build.
+- Community: flag outdated intel, viability verdict and chips (replacing current votes), private margin notes.
+- Later: Reincarnation Loadouts.
+- Not Planned: chapter hosting or lists, uploads, scanlation links, adult-content toggles, ads.

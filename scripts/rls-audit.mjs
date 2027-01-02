@@ -32,7 +32,6 @@ await refused("Cannot change a request status", "PATCH", `series_requests?id=eq.
 await refused("Cannot see who posted requests", "GET", "series_requests?select=user_id");
 await refused("Cannot read profiles", "GET", "profiles?select=id,role");
 await refused("Cannot read votes", "GET", "note_votes?select=user_id");
-await refused("Cannot use a simulator check", "POST", "rpc/consume_ai_check", {});
 
 // Published notes and checklists are only served by the website, chapter by chapter
 await refused("Cannot read notes directly", "GET", "guide_notes?select=id");

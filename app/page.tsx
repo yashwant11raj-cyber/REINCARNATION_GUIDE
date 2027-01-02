@@ -15,13 +15,15 @@ const samples: SeriesSummary[] = [
 
 async function loadSeries() {
   if (!supabaseUrl || !supabaseKey) {
-    return { series: [], error: "Supabase keys are missing. Check .env.local and restart." };
+    console.error("Supabase keys are missing. Check .env.local and restart.");
+    return { series: [], error: "missing keys" };
   }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("series")
     .select("id, title, slug, format_list, danger_rank, emblem_type")
     .order("title");
+  if (error) console.error(error.message);
   return { series: (data ?? []) as SeriesSummary[], error: error?.message };
 }
 
@@ -35,11 +37,11 @@ export default async function HomePage() {
       <p className="mt-2 max-w-xl text-muted">
         Hidden skills, recipes, exploits and disaster timelines, shielded from spoilers.
       </p>
-      <p role="status" className="mt-4 rounded-md border border-line bg-surface-2 px-3 py-2 text-sm">
-        {error
-          ? `Database error: ${error}`
-          : `Database connected: ${series.length} series.${series.length ? "" : " Showing sample covers."}`}
-      </p>
+      {error && (
+        <p role="alert" className="mt-4 rounded-md border border-line bg-surface-2 px-3 py-2 text-sm">
+          The library could not be loaded. Please try again in a moment.
+        </p>
+      )}
       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {shown.map((item) =>
           series.length ? (

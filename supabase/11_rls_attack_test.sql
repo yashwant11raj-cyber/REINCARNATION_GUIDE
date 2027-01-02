@@ -56,8 +56,6 @@ begin
           'insert into public.series_requests (title, format, upvotes) values (''xx'', ''Bug'', 999)'),
         ('User cannot make themself admin', 'authenticated', 'blocked',
           format('update public.profiles set role = ''admin'' where id = %L', uid)),
-        ('User cannot reset the simulator limit', 'authenticated', 'blocked',
-          'delete from public.ai_usage_logs'),
         ('User cannot vote as someone else', 'authenticated', 'blocked',
           format('insert into public.note_votes (note_id, user_id, vote_type) values (%L, gen_random_uuid(), ''gamble'')', pub)),
         ('User cannot vote on a draft', 'authenticated', 'blocked',

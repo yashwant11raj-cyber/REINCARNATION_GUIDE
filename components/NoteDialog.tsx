@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import type { VisibleNote } from "@/lib/types";
 import NoteBadges from "./NoteBadges";
-import SimulatorLink from "./SimulatorLink";
 
 type Props = {
   note: VisibleNote;
@@ -91,7 +90,6 @@ export default function NoteDialog({ note, showSeries, onClose, children }: Prop
           </Section>
         )}
         <div className="mt-5 border-t border-line pt-4">{children}</div>
-        <SimulatorLink slug={note.series.slug} />
       </div>
     </dialog>
   );

@@ -23,7 +23,10 @@ const loadSeries = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const series = await loadSeries((await params).slug);
-  return { title: series?.title ?? "Series not found" };
+  if (!series) return { title: "Series not found" };
+  const title = `${series.title} survival guide`;
+  const description = `Spoiler-safe survival notes for ${series.title}, shown only up to your chapter.`;
+  return { title, description, openGraph: { title, description, type: "website" } };
 }
 
 export default async function SeriesPage({ params }: Props) {
